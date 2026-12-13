@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GreenSteps · Rutas de senderismo que cuidan el planeta</title>
+<meta name="description" content="Rutas de senderismo con causa: tu inscripción financia proyectos medioambientales. Elige ruta, camina y comprueba el impacto.">
+<meta property="og:title" content="GreenSteps · Cada paso cuenta">
+<meta property="og:description" content="Rutas de senderismo cuya inscripción financia proyectos medioambientales.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌿%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css?v=1">
+<style>
+:root{
+  --bosque:#1f3d2b;
+  --salvia:#8fa98a;
+  --salvia-claro:#dfe7da;
+  --hueso:#f6f4ee;
+  --tierra:#8a6a47;
+  --arcilla:#c9ad86;
+  --texto:#22291f;
+  --radio:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{font-family:"Source Sans 3",system-ui,sans-serif;color:var(--texto);background:var(--hueso);line-height:1.6;font-size:1.05rem}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;color:var(--bosque)}
+a{color:inherit}
+img,svg{max-width:100%}
+.leaflet-container img,.leaflet-container svg{max-width:none!important}
+:focus-visible{outline:3px solid var(--tierra);outline-offset:3px}
+.contenedor{width:min(1100px,92%);margin-inline:auto}
+section{padding:5rem 0}
+.sec-titulo{font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:.6rem}
+.sec-intro{max-width:60ch;margin-bottom:2.5rem}
+
+/* Cabecera (flexbox) */
+header{position:sticky;top:0;z-index:10;background:rgba(246,244,238,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--salvia-claro)}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:.9rem 0}
+.logo{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.4rem;color:var(--bosque);text-decoration:none}
+.nav ul{display:flex;gap:1.6rem;list-style:none}
+.nav ul a{text-decoration:none;font-weight:600}
+.nav ul a:hover{color:var(--tierra)}
+
+/* Botones */
+.btn{display:inline-block;padding:.8rem 1.5rem;border-radius:999px;background:var(--bosque);color:var(--hueso);font-weight:600;text-decoration:none;border:2px solid var(--bosque);cursor:pointer;font:inherit;font-weight:600;transition:background .2s,color .2s}
+.btn:hover{background:var(--hueso);color:var(--bosque)}
+.btn.sec{background:transparent;color:var(--bosque)}
+.btn.sec:hover{background:var(--bosque);color:var(--hueso)}
+
+/* Hero: el perfil de una ruta */
+.hero{padding:4.5rem 0 0;background:linear-gradient(var(--hueso),var(--salvia-claro))}
+.hero h1{font-size:clamp(2.6rem,8vw,5.2rem);max-width:12ch;letter-spacing:-.02em}
+.hero p{max-width:46ch;margin:1.2rem 0 2rem;font-size:1.2rem}
+.hero .acciones{display:flex;gap:1rem;flex-wrap:wrap}
+.perfil{display:block;width:100%;margin-top:2rem;height:auto}
+.perfil .linea{fill:none;stroke:var(--bosque);stroke-width:3;stroke-linecap:round;stroke-dasharray:1600;stroke-dashoffset:1600;animation:trazar 3.5s ease-out forwards}
+.perfil .monte{fill:var(--salvia)}
+.perfil .monte2{fill:var(--bosque)}
+.perfil text{font-family:"Source Sans 3",sans-serif;font-size:15px;fill:var(--bosque);font-weight:600}
+@keyframes trazar{to{stroke-dashoffset:0}}
+
+/* Rutas */
+.filtros{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:2rem}
+.filtros button{padding:.45rem 1.1rem;border-radius:999px;border:2px solid var(--salvia);background:transparent;font:inherit;font-weight:600;color:var(--bosque);cursor:pointer}
+.filtros button[aria-pressed="true"]{background:var(--bosque);border-color:var(--bosque);color:var(--hueso)}
+.rutas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem}
+.ruta{background:#fff;border-radius:var(--radio);overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--salvia-claro)}
+.ruta .foto{height:150px;display:flex;align-items:flex-end;padding:1rem;color:var(--hueso);font-weight:600}
+.ruta:nth-child(1) .foto{background:linear-gradient(160deg,var(--bosque),var(--salvia))}
+.ruta:nth-child(2) .foto{background:linear-gradient(160deg,var(--tierra),var(--arcilla))}
+.ruta:nth-child(3) .foto{background:linear-gradient(160deg,#2f5a45,var(--arcilla))}
+.ruta:nth-child(4) .foto{background:linear-gradient(160deg,var(--bosque),var(--tierra))}
+.ruta .cuerpo{padding:1.2rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
+.ruta h3{font-size:1.35rem}
+.datos{display:flex;gap:1rem;font-size:.95rem;color:var(--tierra);font-weight:600}
+.causa{font-size:.95rem;background:var(--salvia-claro);border-radius:8px;padding:.5rem .7rem}
+.ruta .pie{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:.8rem}
+.precio{font-family:"Bricolage Grotesque",sans-serif;font-size:1.6rem;font-weight:800;color:var(--bosque)}
+.ruta[hidden]{display:none}
+
+/* Impacto */
+.impacto{background:var(--bosque);color:var(--hueso)}
+.impacto h2,.impacto h3{color:var(--hueso)}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;margin:2.5rem 0}
+.cifra strong{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(2.4rem,6vw,3.6rem);color:var(--arcilla);line-height:1}
+.nota{font-size:.9rem;opacity:.8}
+.causas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;margin-top:2rem}
+.causas div{border-left:4px solid var(--salvia);padding-left:1rem}
+
+/* Colaboradores y sobre nosotros */
+.colabs{display:flex;flex-wrap:wrap;gap:1rem}
+.colabs span{padding:.7rem 1.3rem;border:2px dashed var(--salvia);border-radius:var(--radio);font-weight:600;color:var(--tierra)}
+.sobre{background:var(--salvia-claro)}
+.sobre .contenedor{display:flex;gap:3rem;flex-wrap:wrap;align-items:center}
+.sobre .texto{flex:1 1 320px}
+.sobre .texto p+p{margin-top:1rem}
+.pasos{flex:1 1 280px;display:flex;flex-direction:column;gap:1rem;list-style:none;counter-reset:p}
+.pasos li{counter-increment:p;background:#fff;border-radius:var(--radio);padding:1rem 1rem 1rem 3.4rem;position:relative}
+.pasos li::before{content:counter(p);position:absolute;left:1rem;top:.9rem;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--bosque);color:var(--hueso);display:grid;place-items:center;font-weight:700}
+
+footer{background:var(--texto);color:var(--salvia-claro);padding:2.5rem 0;text-align:center;font-size:.95rem}
+
+/* Ventana de inscripción */
+dialog{border:none;border-radius:var(--radio);padding:2rem;width:min(440px,92%);margin:auto}
+dialog::backdrop{background:rgba(31,61,43,.6)}
+dialog h3{margin-bottom:.4rem}
+dialog label{display:block;margin-top:1rem;font-weight:600}
+dialog input{width:100%;padding:.6rem;border:2px solid var(--salvia);border-radius:8px;font:inherit;margin-top:.3rem}
+dialog .fila{display:flex;gap:.8rem;margin-top:1.5rem;justify-content:flex-end}
+#confirmacion{margin-top:1rem;color:var(--bosque);font-weight:600}
+
+
+/* Detalles de ruta, FAQ, contacto, legal */
+.detalle{display:flex;flex-wrap:wrap;gap:.3rem 1rem;list-style:none;font-size:.92rem}
+.detalle li::before{content:"";display:inline-block;width:.45rem;height:.45rem;border-radius:50%;background:var(--salvia);margin-right:.4rem}
+.contacto-grid{display:flex;flex-wrap:wrap;gap:3rem}
+.contacto-grid>div{flex:1 1 320px}
+.faq details{background:#fff;border-radius:var(--radio);padding:1rem 1.2rem;margin-bottom:.8rem;border:1px solid var(--salvia-claro)}
+.faq summary{cursor:pointer;font-weight:700;color:var(--bosque)}
+.faq details p{margin-top:.6rem}
+.formulario label{display:block;margin-top:1rem;font-weight:600}
+.formulario input,.formulario textarea{width:100%;padding:.6rem;border:2px solid var(--salvia);border-radius:8px;font:inherit;margin-top:.3rem;background:#fff}
+.formulario .btn{margin-top:1.2rem}
+.estado{margin-top:1rem;font-weight:600;color:var(--bosque)}
+.pie-links{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;margin-top:.8rem}
+.pie-links a,.pie-links button{color:var(--salvia-claro);background:none;border:none;font:inherit;text-decoration:underline;cursor:pointer}
+.nota-pago{font-size:.92rem;color:var(--tierra)}
+#legal p{margin-top:.8rem;font-size:.95rem}
+
+@media (max-width:640px){
+  .nav ul{gap:.9rem;font-size:.95rem}
+  section{padding:3.5rem 0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .perfil .linea{animation:none;stroke-dashoffset:0}
+}
+
+/* Enlace de la página actual en el menú */
+.nav ul a[aria-current="page"]{color:var(--tierra);border-bottom:2px solid var(--tierra)}
+/* Cabecera de las páginas interiores */
+.cabecera-pag{background:linear-gradient(var(--hueso),var(--salvia-claro));padding:3.5rem 0 2.5rem}
+.cabecera-pag h1{font-size:clamp(2.2rem,6vw,3.8rem);letter-spacing:-.02em}
+.cabecera-pag p{max-width:55ch;margin-top:.8rem;font-size:1.15rem}
+
+
+/* Mapa */
+.mapa-zona{display:flex;gap:1.5rem;align-items:stretch;flex-wrap:wrap}
+.lista{flex:1 1 280px;max-width:380px;display:flex;flex-direction:column;gap:.8rem}
+.lista button.item{text-align:left;background:#fff;border:2px solid var(--salvia-claro);border-radius:var(--radio);padding:.8rem 1rem;font:inherit;cursor:pointer;color:var(--texto)}
+.lista button.item:hover,.lista button.item.activa{border-color:var(--bosque)}
+.item strong{display:block;font-family:"Bricolage Grotesque",sans-serif;color:var(--bosque);font-size:1.15rem}
+.item small{color:var(--tierra);font-weight:600}
+#mapa{flex:3 1 460px;height:540px;background:var(--salvia-claro);border-radius:var(--radio);border:1px solid var(--salvia);z-index:0}
+#mapa-fallback{flex:3 1 460px;height:540px;border:1px solid var(--salvia);border-radius:var(--radio);overflow:hidden}
+#mapa-fallback iframe{width:100%;height:100%;border:0}
+.leyenda{display:flex;gap:1.2rem;flex-wrap:wrap;margin:0 0 1.5rem;font-weight:600;font-size:.95rem}
+.leyenda span::before{content:"";display:inline-block;width:.9rem;height:.9rem;border-radius:50%;margin-right:.4rem;vertical-align:-1px;background:var(--c)}
+.pin{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.popup h3{font-size:1.1rem;margin-bottom:.2rem}
+.popup p{margin:.15rem 0;font-size:.95rem}
+.popup a{display:inline-block;margin-top:.5rem;color:var(--bosque);font-weight:700}
+#aviso-mapa{padding:2rem;background:#fff;border-radius:var(--radio);display:none}
+
+/* Noticias */
+.destacada{display:flex;flex-wrap:wrap;background:var(--bosque);color:var(--hueso);border-radius:var(--radio);overflow:hidden;margin-bottom:2.5rem}
+.destacada .img{flex:1 1 280px;min-height:240px;background:linear-gradient(160deg,var(--salvia),var(--bosque) 70%)}
+.destacada .txt{flex:1 1 340px;padding:2rem;display:flex;flex-direction:column;gap:.8rem;justify-content:center}
+.destacada h3{color:var(--hueso);font-size:clamp(1.6rem,3.5vw,2.2rem)}
+.meta{font-size:.9rem;font-weight:600;color:var(--arcilla)}
+.noticias{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1.5rem}
+.noticia{background:#fff;border:1px solid var(--salvia-claro);border-radius:var(--radio);padding:1.4rem;display:flex;flex-direction:column;gap:.6rem}
+.noticia[hidden]{display:none}
+.noticia .meta{color:var(--tierra)}
+.noticia h3{font-size:1.3rem}
+.noticia .mas{margin-top:auto;font-weight:700;color:var(--bosque)}
+.noticia details summary{cursor:pointer;font-weight:700;color:var(--bosque)}
+.noticia details p{margin-top:.6rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="contenedor nav">
+    <a class="logo" href="#inicio">GreenSteps</a>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="#rutas">Rutas</a></li>
+        <li><a href="#mapa-rutas">Mapa</a></li>
+        <li><a href="#noticias">Noticias</a></li>
+        <li><a href="#impacto">Impacto</a></li>
+        <li><a href="#nosotros">Sobre nosotros</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- INICIO -->
+  <section class="hero" id="inicio">
+    <div class="contenedor">
+      <h1>Explora. Camina. Transforma.</h1>
+      <p>Descubre nuevos lugares mientras contribuyes a construir un futuro más sostenible. Cada ruta financia un proyecto medioambiental concreto.</p>
+      <div class="acciones">
+        <a class="btn" href="#rutas">Descubre nuestras rutas</a>
+        <a class="btn sec" href="#impacto">Ver el impacto</a>
+      </div>
+      <!-- Perfil de una ruta: se traza al cargar la página -->
+      <svg class="perfil" viewBox="0 0 1100 260" role="img" aria-label="Perfil de una ruta de montaña con tres puntos de interés">
+        <path class="monte" d="M0 260V170L150 120L300 160L480 70L620 130L780 50L930 120L1100 80V260Z"/>
+        <path class="monte2" d="M0 260V215L200 175L380 210L560 150L760 205L960 165L1100 190V260Z"/>
+        <path class="linea" d="M20 235C140 225 220 190 330 195S480 120 560 110S700 140 780 70S960 110 1080 90"/>
+        <g fill="var(--hueso)" stroke="var(--bosque)" stroke-width="3">
+          <circle cx="20" cy="235" r="7"/><circle cx="560" cy="110" r="7"/><circle cx="780" cy="70" r="7"/>
+        </g>
+        <text x="30" y="250" fill="var(--hueso)" style="fill:var(--hueso)">Salida</text>
+        <text x="520" y="92">Mirador</text>
+        <text x="745" y="50">Cima</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- RUTAS -->
+  <section id="rutas">
+    <div class="contenedor">
+      <h2 class="sec-titulo">Rutas disponibles</h2>
+      <p class="sec-intro">Elige según tu nivel y la causa que quieras apoyar. Cada tarjeta indica la distancia, el desnivel, el punto de salida y el proyecto que financia tu inscripción.</p>
+
+      <div class="filtros" role="group" aria-label="Filtrar por dificultad">
+        <button type="button" data-filtro="todas" aria-pressed="true">Todas</button>
+        <button type="button" data-filtro="facil" aria-pressed="false">Fácil</button>
+        <button type="button" data-filtro="media" aria-pressed="false">Media</button>
+        <button type="button" data-filtro="dificil" aria-pressed="false">Difícil</button>
+      </div>
+
+      <div class="rutas">
+        <article class="ruta" data-dif="facil">
+          <div class="foto">Acequia Real y Dehesa del Generalife</div>
+          <div class="cuerpo">
+            <h3>Acequia Real y Dehesa del Generalife</h3>
+            <div class="datos"><span>Dificultad fácil</span><span>3 h</span></div>
+            <ul class="detalle"><li>Circular · 7 km</li><li>Desnivel ≈190 m</li><li>Salida: Aljibe de la Lluvia</li></ul>
+            <p class="causa">Financia: reforestación con especies autóctonas.</p>
+            <div class="pie"><span class="precio">5 €</span><button class="btn" data-ruta="Acequia Real y Dehesa del Generalife" data-precio="5">Apuntarme</button></div>
+          </div>
+        </article>
+        <article class="ruta" data-dif="facil">
+          <div class="foto">Canal de la Espartera</div>
+          <div class="cuerpo">
+            <h3>Canal de la Espartera</h3>
+            <div class="datos"><span>Dificultad fácil</span><span>1,5 h</span></div>
+            <ul class="detalle"><li>4 km</li><li>Desnivel ≈150 m</li><li>Salida: Canal de la Espartera (Fuente del Hervidero)</li></ul>
+            <p class="causa">Financia: recuperación de la ribera del río Dílar.</p>
+            <div class="pie"><span class="precio">4 €</span><button class="btn" data-ruta="Canal de la Espartera" data-precio="4">Apuntarme</button></div>
+          </div>
+        </article>
+        <article class="ruta" data-dif="media">
+          <div class="foto">Cahorros de Monachil</div>
+          <div class="cuerpo">
+            <h3>Cahorros de Monachil</h3>
+            <div class="datos"><span>Dificultad media</span><span>3 h</span></div>
+            <ul class="detalle"><li>Circular · ≈9 km</li><li>Desnivel ≈280 m</li><li>Salida: Monachil</li><li>Puentes colgantes</li></ul>
+            <p class="causa">Financia: limpieza de espacios naturales.</p>
+            <div class="pie"><span class="precio">8 €</span><button class="btn" data-ruta="Cahorros de Monachil" data-precio="8">Apuntarme</button></div>
+          </div>
+        </article>
+        <article class="ruta" data-dif="dificil">
+          <div class="foto">Pico Trevenque</div>
+          <div class="cuerpo">
+            <h3>Pico Trevenque</h3>
+            <div class="datos"><span>Dificultad difícil</span><span>6 h</span></div>
+            <ul class="detalle"><li>Circular · ≈14 km</li><li>Desnivel ≈800 m</li><li>Salida: Fuente del Hervidero (La Zubia)</li><li>No recomendable en verano</li></ul>
+            <p class="causa">Financia: energía solar para un refugio de montaña.</p>
+            <div class="pie"><span class="precio">12 €</span><button class="btn" data-ruta="Pico Trevenque" data-precio="12">Apuntarme</button></div>
+          </div>
+        </article>
+      </div>
+      <p class="nota" style="margin-top:1.5rem;color:var(--tierra)">Datos orientativos de fichas de la Junta de Andalucía y del Parque Nacional de Sierra Nevada y de registros de senderistas. Comprueba el estado de la ruta y la meteorología antes de salir.</p>
+    </div>
+  </section>
+
+  <!-- MAPA -->
+  <section id="mapa-rutas">
+    <div class="contenedor">
+      <h2 class="sec-titulo">Mapa de rutas</h2>
+      <p class="sec-intro">Encuentra la ruta más cercana, mira su dificultad y comprueba qué causa financia.</p>
+      <div class="filtros" role="group" aria-label="Filtrar por dificultad">
+        <button type="button" data-filtro="todas" aria-pressed="true">Todas</button>
+        <button type="button" data-filtro="facil" aria-pressed="false">Fácil</button>
+        <button type="button" data-filtro="media" aria-pressed="false">Media</button>
+        <button type="button" data-filtro="dificil" aria-pressed="false">Difícil</button>
+      </div>
+      <div class="leyenda">
+        <span style="--c:#6f9a6a">Fácil</span>
+        <span style="--c:#c9a24a">Media</span>
+        <span style="--c:#a4472f">Difícil</span>
+      </div>
+
+      <div class="mapa-zona">
+        <div class="lista" id="lista" aria-label="Lista de rutas"></div>
+        <div id="mapa" role="region" aria-label="Mapa interactivo de rutas"></div>
+        <div id="mapa-fallback" hidden>
+          <iframe title="Mapa de OpenStreetMap con Granada" src="https://www.openstreetmap.org/export/embed.html?bbox=-3.6600%2C37.0200%2C-3.4000%2C37.2200&amp;layer=mapnik&amp;marker=37.0859%2C-3.4557"></iframe>
+        </div>
+      </div>
+      <p id="aviso-tiles" style="display:none;margin-top:1rem;padding:1rem;background:#fff;border-radius:var(--radio)">El fondo del mapa no ha cargado. Comprueba tu conexión a internet y recarga la página.</p>
+      <div id="aviso-mapa">No se ha podido cargar el mapa. Comprueba tu conexión a internet y recarga la página.</div>
+    </div>
+  </section>
+
+  <!-- NOTICIAS -->
+  <section id="noticias">
+    <div class="contenedor">
+      <h2 class="sec-titulo">Noticias</h2>
+      <p class="sec-intro">Guías, consejos y novedades sobre sostenibilidad y los proyectos que financian tus pasos.</p>
+
+      <article class="destacada">
+        <div class="img" role="img" aria-label="Paisaje de montaña con un sendero"></div>
+        <div class="txt">
+          <span class="meta">Guía · 11 dic 2026</span>
+          <h3>Cómo funciona GreenSteps, paso a paso</h3>
+          <p>Eliges una ruta, te inscribes y tu aportación va al proyecto medioambiental de esa ruta. Después publicamos cuánto se ha recaudado y en qué se ha usado.</p>
+        </div>
+      </article>
+
+      <div class="filtros" role="group" aria-label="Filtrar por categoría">
+        <button type="button" data-filtro="todas" aria-pressed="true">Todas</button>
+        <button type="button" data-filtro="reforestacion" aria-pressed="false">Reforestación</button>
+        <button type="button" data-filtro="limpieza" aria-pressed="false">Limpieza</button>
+        <button type="button" data-filtro="energia" aria-pressed="false">Energía</button>
+        <button type="button" data-filtro="consejos" aria-pressed="false">Consejos</button>
+      </div>
+
+      <div class="noticias">
+        <article class="noticia" data-cat="reforestacion">
+          <span class="meta">Reforestación · 8 dic 2026</span>
+          <h3>Por qué plantamos especies autóctonas</h3>
+          <p>Las especies de cada zona resisten mejor y favorecen a la fauna local.</p>
+          <details><summary>Leer más</summary><p>Las especies propias de cada lugar están adaptadas a su clima y a su suelo, necesitan menos agua y cuidados, y dan alimento y refugio a los animales de la zona. Por eso los proyectos de reforestación que apoyamos usan árboles y arbustos de la región.</p></details>
+        </article>
+        <article class="noticia" data-cat="limpieza">
+          <span class="meta">Limpieza · 4 dic 2026</span>
+          <h3>Qué hacer con los residuos en la montaña</h3>
+          <p>Lo que llevas, te lo traes de vuelta.</p>
+          <details><summary>Leer más</summary><p>Lleva una bolsa para tus residuos, también los orgánicos: los restos de comida alteran el entorno y atraen a los animales. Si ves basura de otras personas y puedes, recógela. No dejes nada en refugios, fuentes ni senderos.</p></details>
+        </article>
+        <article class="noticia" data-cat="energia">
+          <span class="meta">Energía · 1 dic 2026</span>
+          <h3>Por qué un refugio necesita energía propia</h3>
+          <p>Muchos refugios están lejos de la red eléctrica.</p>
+          <details><summary>Leer más</summary><p>En la alta montaña muchos refugios dependen de generadores que usan combustible que hay que transportar hasta allí. La energía solar reduce ese transporte, el ruido y las emisiones, y hace que el refugio funcione de forma más autónoma.</p></details>
+        </article>
+        <article class="noticia" data-cat="consejos">
+          <span class="meta">Consejos · 27 nov 2026</span>
+          <h3>Qué llevar en una ruta de tres horas</h3>
+          <p>Lo imprescindible para caminar con tranquilidad.</p>
+          <details><summary>Leer más</summary><p>Agua suficiente, algo de comida, calzado cerrado con buen agarre, una capa para el viento o la lluvia, protección solar, el móvil cargado y la ruta descargada por si no hay cobertura.</p></details>
+        </article>
+        <article class="noticia" data-cat="consejos">
+          <span class="meta">Consejos · 20 nov 2026</span>
+          <h3>Caminar sin dejar rastro</h3>
+          <p>Pequeños gestos que protegen el sendero.</p>
+          <details><summary>Leer más</summary><p>Sigue los senderos marcados y no cortes por los atajos, no arranques plantas ni muevas piedras, mantén la distancia con los animales y baja el volumen: en la naturaleza, el silencio también se cuida.</p></details>
+        </article>
+        <article class="noticia" data-cat="reforestacion">
+          <span class="meta">Reforestación · 12 nov 2026</span>
+          <h3>Plantar es solo el principio</h3>
+          <p>Un árbol joven necesita cuidados durante años.</p>
+          <details><summary>Leer más</summary><p>Un árbol recién plantado necesita riego, protección y revisiones durante sus primeros años. Por eso, al elegir proyectos, miramos que incluyan el cuidado posterior y no solo la plantación.</p></details>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- IMPACTO -->
+  <section class="impacto" id="impacto">
+    <div class="contenedor">
+      <h2 class="sec-titulo">Tu paso tiene destino</h2>
+      <p class="sec-intro">El 100 % de cada inscripción se destina al proyecto de la ruta que eliges. Estas son nuestras metas para el primer año; iremos publicando aquí lo recaudado y en qué se usa.</p>
+
+      <div class="cifras">
+        <div class="cifra"><strong data-contar="1000">0</strong>árboles autóctonos plantados</div>
+        <div class="cifra"><strong data-contar="500">0</strong>kg de residuos retirados</div>
+        <div class="cifra"><strong data-contar="1">0</strong>refugio con energía solar</div>
+      </div>
+
+      <div class="causas">
+        <div><h3>Reforestación</h3><p>La Acequia Real y el Canal de la Espartera financian árboles autóctonos y la recuperación de la ribera del río Dílar, con su cuidado posterior.</p></div>
+        <div><h3>Limpieza de espacios</h3><p>Los Cahorros de Monachil pagan jornadas de recogida de residuos en senderos y entornos naturales.</p></div>
+        <div><h3>Energía limpia</h3><p>El Trevenque aporta a la instalación de placas solares en un refugio de montaña.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLABORADORES -->
+  <section id="colaboradores">
+    <div class="contenedor">
+      <h2 class="sec-titulo">Colabora con nosotros</h2>
+      <p class="sec-intro">¿Tienes una empresa u organización con un proyecto medioambiental? Puede ser el destino de una ruta. Esto es lo que pedimos a quienes colaboran:</p>
+      <div class="colabs">
+        <span>Proyecto medioambiental real</span><span>Cuentas claras</span><span>Informe de resultados</span><span>Compromiso a largo plazo</span>
+      </div>
+      <p style="margin-top:1.5rem"><a class="btn" href="#contacto">Proponer un proyecto</a></p>
+    </div>
+  </section>
+
+  <!-- SOBRE NOSOTROS -->
+  <section class="sobre" id="nosotros">
+    <div class="contenedor">
+      <div class="texto">
+        <h2 class="sec-titulo">Sobre nosotros</h2>
+        <p>GreenSteps nace de una idea sencilla: caminar por la naturaleza puede ayudar a cuidarla. Conectamos a personas que disfrutan del senderismo con proyectos medioambientales reales.</p>
+        <p>Cada ruta tiene asociada una causa concreta, como la reforestación, la limpieza de espacios naturales o la energía limpia, para que sepas qué estás ayudando a conseguir. Publicamos cuánto se recauda y a qué proyecto va cada euro.</p>
+      </div>
+      <ol class="pasos">
+        <li><strong>Descubre</strong> rutas según tu ubicación, dificultad y duración.</li>
+        <li><strong>Inscríbete</strong> pagando una pequeña cantidad.</li>
+        <li><strong>Contribuye</strong>: el dinero va al proyecto de la ruta.</li>
+        <li><strong>Comprueba</strong> el impacto en esta web.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="contacto">
+    <div class="contenedor contacto-grid">
+      <div class="faq">
+        <h2 class="sec-titulo">Preguntas frecuentes</h2>
+        <details><summary>¿Cuánto cuesta?</summary><p>Entre 4 € y 12 € según la ruta. El precio aparece en cada tarjeta.</p></details>
+        <details><summary>¿Adónde va mi dinero?</summary><p>Cada ruta financia un proyecto concreto, indicado en su tarjeta. Publicamos cuánto se recauda y en qué se usa.</p></details>
+        <details><summary>¿Cómo me apunto?</summary><p>Pulsa «Apuntarme» en la ruta, rellena el formulario y se abrirá tu correo con la solicitud. Te respondemos con la confirmación.</p></details>
+        <details><summary>¿Qué dificultad elijo?</summary><p>Fácil: sendero con poco desnivel, para cualquier persona. Media: algo de desnivel, conviene tener un mínimo de forma física. Difícil: terreno exigente, recomendable con experiencia.</p></details>
+        <details><summary>¿Cómo puede colaborar mi empresa?</summary><p>Escríbenos con el formulario de contacto contándonos el proyecto y lo estudiamos.</p></details>
+      </div>
+      <div>
+        <h2 class="sec-titulo">Contacto</h2>
+        <p class="sec-intro" style="margin-bottom:0">¿Dudas, ideas o quieres proponer un proyecto? Escríbenos.</p>
+        <form class="formulario" id="form-contacto">
+          <label>Nombre<input type="text" name="nombre" required autocomplete="name"></label>
+          <label>Correo electrónico<input type="email" name="email" required autocomplete="email"></label>
+          <label>Mensaje<textarea name="mensaje" rows="5" required></textarea></label>
+          <button type="submit" class="btn">Enviar mensaje</button>
+          <p class="estado" id="estado-contacto" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="contenedor">
+    <p>© 2026 GreenSteps · Cada paso cuenta para cuidar el planeta.</p>
+    <p style="font-size:.9rem;opacity:.85">Proyecto educativo sin ánimo de lucro: no se realizan cobros ni donaciones reales.</p>
+    <div class="pie-links">
+      <a class="mail" href="#"></a>
+      <button type="button" id="abrir-legal">Aviso legal y privacidad</button>
+    </div>
+  </div>
+</footer>
+
+<dialog id="legal">
+  <h3>Aviso legal y privacidad</h3>
+  <p><strong>Naturaleza del sitio:</strong> GreenSteps es un proyecto educativo realizado como trabajo académico. No tiene actividad comercial, no realiza cobros ni recauda donaciones, y los precios, metas y proyectos que aparecen son ilustrativos.</p>
+  <p><strong>Contacto:</strong> <span class="mail-texto"></span></p>
+  <p><strong>Datos personales:</strong> la web no almacena datos. Los formularios abren tu programa de correo con el mensaje ya redactado, y solo se envía si tú lo envías.</p>
+  <p><strong>Datos de las rutas:</strong> son orientativos y proceden de fichas de la Junta de Andalucía, del Parque Nacional de Sierra Nevada y de registros de senderistas. Comprueba el estado de la ruta antes de salir.</p>
+  <div class="fila"><button type="button" class="btn" id="cerrar-legal">Cerrar</button></div>
+</dialog>
+
+<!-- Inscripción -->
+<dialog id="inscripcion">
+  <form id="form-insc">
+    <h3 id="insc-titulo">Inscripción</h3>
+    <p id="insc-precio"></p>
+    <p class="nota-pago">Al confirmar se abrirá tu correo con la solicitud. Te responderemos con la confirmación.</p>
+    <label>Nombre<input type="text" name="nombre" required autocomplete="name"></label>
+    <label>Correo electrónico<input type="email" name="email" required autocomplete="email"></label>
+    <label>Fecha<input type="date" name="fecha" required></label>
+    <p id="confirmacion" role="status"></p>
+    <div class="fila">
+      <button type="button" class="btn sec" id="cerrar">Cerrar</button>
+      <button type="submit" class="btn">Enviar solicitud</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js?v=1"></script>
+<script>
+const RUTAS = [
+  { nombre: "Acequia Real y Dehesa del Generalife", dif: "facil",   dur: "3 h",   precio: 5,  causa: "Reforestación con especies autóctonas",      lat: 37.1767, lng: -3.5701 },
+  { nombre: "Canal de la Espartera",                dif: "facil",   dur: "1,5 h", precio: 4,  causa: "Recuperación de la ribera del río Dílar",    lat: 37.0828, lng: -3.5237 },
+  { nombre: "Cahorros de Monachil",                 dif: "media",   dur: "3 h",   precio: 8,  causa: "Limpieza de espacios naturales",             lat: 37.1309, lng: -3.5369 },
+  { nombre: "Pico Trevenque",                       dif: "dificil", dur: "6 h",   precio: 12, causa: "Energía solar para un refugio de montaña",   lat: 37.0859, lng: -3.4557 }
+];
+const COLORES = { facil: "#6f9a6a", media: "#c9a24a", dificil: "#a4472f" };
+const NOMBRE_DIF = { facil: "Fácil", media: "Media", dificil: "Difícil" };
+
+const lista = document.getElementById("lista");
+
+if (typeof L === "undefined") {
+  document.getElementById("mapa").style.display = "none";
+  document.getElementById("aviso-mapa").style.display = "block";
+  document.getElementById("mapa-fallback").hidden = false;
+} else {
+  const mapa = L.map("mapa").setView([41.6, -2.5], 6);
+  const mapaFallback = document.getElementById("mapa-fallback");
+  let fallos = 0;
+  L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).on("tileerror", () => {
+    if (++fallos === 4) {
+      document.getElementById("aviso-tiles").style.display = "block";
+      document.getElementById("mapa").style.display = "none";
+      mapaFallback.hidden = false;
+    }
+  }).addTo(mapa);
+
+  const marcadores = [];
+  RUTAS.forEach((r, i) => {
+    const icono = L.divIcon({
+      className: "",
+      html: '<div class="pin" style="background:' + COLORES[r.dif] + '"></div>',
+      iconSize: [22, 22], iconAnchor: [11, 22], popupAnchor: [0, -22]
+    });
+    const m = L.marker([r.lat, r.lng], { icon: icono, title: r.nombre }).addTo(mapa);
+    m.bindPopup(
+      '<div class="popup"><h3>' + r.nombre + '</h3>' +
+      '<p>' + NOMBRE_DIF[r.dif] + ' · ' + r.dur + ' · <strong>' + r.precio + ' €</strong></p>' +
+      '<p>Financia: ' + r.causa + '</p>' +
+      '<a href="#rutas">Ver y apuntarme</a></div>'
+    );
+    marcadores.push(m);
+
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "item";
+    b.innerHTML = "<strong>" + r.nombre + "</strong><small>" + NOMBRE_DIF[r.dif] + " · " + r.dur + " · " + r.precio + " €</small>";
+    b.addEventListener("click", () => {
+      mapa.flyTo([r.lat, r.lng], 11);
+      m.openPopup();
+      document.querySelectorAll(".item").forEach(x => x.classList.remove("activa"));
+      b.classList.add("activa");
+    });
+    lista.appendChild(b);
+    r._boton = b;
+  });
+
+  mapa.fitBounds(L.latLngBounds(RUTAS.map(r => [r.lat, r.lng])).pad(0.3));
+  window.addEventListener("load", () => mapa.invalidateSize());
+
+  // Filtro por dificultad (lo llama el grupo de filtros de la sección)
+  window.filtrarMapa = f => RUTAS.forEach((r, k) => {
+    const visible = f === "todas" || r.dif === f;
+    r._boton.hidden = !visible;
+    if (visible) marcadores[k].addTo(mapa); else marcadores[k].remove();
+  });
+}
+</script>
+<script>
+// Filtros de rutas, mapa y noticias
+document.querySelectorAll('.filtros').forEach(grupo => {
+  const botones = grupo.querySelectorAll('button');
+  const seccion = grupo.closest('section').id;
+  botones.forEach(btn => btn.addEventListener('click', () => {
+    botones.forEach(x => x.setAttribute('aria-pressed', x === btn));
+    const f = btn.dataset.filtro, todas = f === 'todas';
+    if (seccion === 'rutas') document.querySelectorAll('.ruta').forEach(r => r.hidden = !todas && r.dataset.dif !== f);
+    if (seccion === 'noticias') document.querySelectorAll('.noticia').forEach(x => x.hidden = !todas && x.dataset.cat !== f);
+    if (seccion === 'mapa-rutas' && window.filtrarMapa) window.filtrarMapa(f);
+  }));
+});
+
+// Contadores del apartado Impacto (se animan al verse)
+const contadores = document.querySelectorAll('[data-contar]');
+const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const obs = new IntersectionObserver(entradas => {
+  entradas.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target, fin = +el.dataset.contar;
+    obs.unobserve(el);
+    if (reducir) { el.textContent = fin.toLocaleString('es-ES'); return; }
+    const t0 = performance.now(), dur = 1500;
+    (function paso(t) {
+      const p = Math.min((t - t0) / dur, 1);
+      el.textContent = Math.round(fin * p).toLocaleString('es-ES');
+      if (p < 1) requestAnimationFrame(paso);
+    })(t0);
+  });
+}, { threshold: .5 });
+contadores.forEach(c => obs.observe(c));
+
+// Ventana de inscripción
+const dlg = document.getElementById('inscripcion');
+const conf = document.getElementById('confirmacion');
+document.querySelectorAll('[data-ruta]').forEach(btn => btn.addEventListener('click', () => {
+  document.getElementById('insc-titulo').textContent = btn.dataset.ruta;
+  document.getElementById('insc-precio').textContent = 'Inscripción: ' + btn.dataset.precio + ' €';
+  conf.textContent = '';
+  dlg.showModal();
+}));
+document.getElementById('cerrar').addEventListener('click', () => dlg.close());
+// Cambia este correo por el tuyo
+const CONTACTO = 'hola@greensteps-granada.es';
+document.querySelectorAll('.mail').forEach(a => { a.href = 'mailto:' + CONTACTO; a.textContent = CONTACTO; });
+document.querySelector('.mail-texto').textContent = CONTACTO;
+
+let rutaActual = '', precioActual = '';
+document.querySelectorAll('[data-ruta]').forEach(btn => btn.addEventListener('click', () => {
+  rutaActual = btn.dataset.ruta; precioActual = btn.dataset.precio;
+}));
+function enviarCorreo(asunto, cuerpo) {
+  location.href = 'mailto:' + CONTACTO + '?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(cuerpo);
+}
+document.getElementById('form-insc').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  if (!f.checkValidity()) { f.reportValidity(); return; }
+  enviarCorreo('Inscripción: ' + rutaActual,
+    'Ruta: ' + rutaActual + ' (' + precioActual + ' €)\nNombre: ' + f.nombre.value + '\nCorreo: ' + f.email.value + '\nFecha deseada: ' + f.fecha.value);
+  conf.textContent = 'Se ha abierto tu correo. Envía el mensaje para completar la solicitud.';
+});
+document.getElementById('form-contacto').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  enviarCorreo('Contacto GreenSteps', f.mensaje.value + '\n\n' + f.nombre.value + ' · ' + f.email.value);
+  document.getElementById('estado-contacto').textContent = 'Se ha abierto tu correo. Envía el mensaje para completarlo.';
+});
+
+// Aviso legal
+const legal = document.getElementById('legal');
+document.getElementById('abrir-legal').addEventListener('click', () => legal.showModal());
+document.getElementById('cerrar-legal').addEventListener('click', () => legal.close());
+</script>
+</body>
+</html>
