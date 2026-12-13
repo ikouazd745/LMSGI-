@@ -69,11 +69,11 @@ header{position:sticky;top:0;z-index:10;background:rgba(246,244,238,.94);backdro
 .filtros button[aria-pressed="true"]{background:var(--bosque);border-color:var(--bosque);color:var(--hueso)}
 .rutas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem}
 .ruta{background:#fff;border-radius:var(--radio);overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--salvia-claro)}
-.ruta .foto{height:150px;display:flex;align-items:flex-end;padding:1rem;color:var(--hueso);font-weight:600}
-.ruta:nth-child(1) .foto{background:linear-gradient(160deg,var(--bosque),var(--salvia))}
-.ruta:nth-child(2) .foto{background:linear-gradient(160deg,var(--tierra),var(--arcilla))}
-.ruta:nth-child(3) .foto{background:linear-gradient(160deg,#2f5a45,var(--arcilla))}
-.ruta:nth-child(4) .foto{background:linear-gradient(160deg,var(--bosque),var(--tierra))}
+.ruta .foto{height:150px;display:flex;align-items:flex-end;padding:1rem;color:var(--hueso);font-weight:600;background-position:center;background-size:cover;text-shadow:0 2px 8px rgba(0,0,0,.85)}
+.ruta:nth-child(1) .foto{background-image:linear-gradient(160deg,rgba(31,61,43,.18),rgba(31,61,43,.82)),url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=85")}
+.ruta:nth-child(2) .foto{background-image:linear-gradient(160deg,rgba(138,106,71,.12),rgba(31,61,43,.8)),url("https://images.unsplash.com/photo-1439853949127-fa647821eba0?auto=format&fit=crop&w=900&q=85")}
+.ruta:nth-child(3) .foto{background-image:linear-gradient(160deg,rgba(47,90,69,.12),rgba(31,61,43,.82)),url("https://images.unsplash.com/photo-1464278533981-50106e6176b1?auto=format&fit=crop&w=900&q=85")}
+.ruta:nth-child(4) .foto{background-image:linear-gradient(160deg,rgba(31,61,43,.12),rgba(31,61,43,.82)),url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=85")}
 .ruta .cuerpo{padding:1.2rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
 .ruta h3{font-size:1.35rem}
 .datos{display:flex;gap:1rem;font-size:.95rem;color:var(--tierra);font-weight:600}
@@ -240,7 +240,7 @@ dialog .fila{display:flex;gap:.8rem;margin-top:1.5rem;justify-content:flex-end}
 
       <div class="rutas">
         <article class="ruta" data-dif="facil">
-          <div class="foto">Acequia Real y Dehesa del Generalife</div>
+          <div class="foto" role="img" aria-label="Paisaje verde de la acequia y la Dehesa del Generalife">Acequia Real y Dehesa del Generalife</div>
           <div class="cuerpo">
             <h3>Acequia Real y Dehesa del Generalife</h3>
             <div class="datos"><span>Dificultad fácil</span><span>3 h</span></div>
@@ -250,7 +250,7 @@ dialog .fila{display:flex;gap:.8rem;margin-top:1.5rem;justify-content:flex-end}
           </div>
         </article>
         <article class="ruta" data-dif="facil">
-          <div class="foto">Canal de la Espartera</div>
+          <div class="foto" role="img" aria-label="Paisaje natural junto al Canal de la Espartera">Canal de la Espartera</div>
           <div class="cuerpo">
             <h3>Canal de la Espartera</h3>
             <div class="datos"><span>Dificultad fácil</span><span>1,5 h</span></div>
@@ -260,7 +260,7 @@ dialog .fila{display:flex;gap:.8rem;margin-top:1.5rem;justify-content:flex-end}
           </div>
         </article>
         <article class="ruta" data-dif="media">
-          <div class="foto">Cahorros de Monachil</div>
+          <div class="foto" role="img" aria-label="Cañón y sendero de los Cahorros de Monachil">Cahorros de Monachil</div>
           <div class="cuerpo">
             <h3>Cahorros de Monachil</h3>
             <div class="datos"><span>Dificultad media</span><span>3 h</span></div>
@@ -270,7 +270,7 @@ dialog .fila{display:flex;gap:.8rem;margin-top:1.5rem;justify-content:flex-end}
           </div>
         </article>
         <article class="ruta" data-dif="dificil">
-          <div class="foto">Pico Trevenque</div>
+          <div class="foto" role="img" aria-label="Paisaje de montaña del Pico Trevenque">Pico Trevenque</div>
           <div class="cuerpo">
             <h3>Pico Trevenque</h3>
             <div class="datos"><span>Dificultad difícil</span><span>6 h</span></div>
